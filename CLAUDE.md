@@ -45,3 +45,13 @@ Three files, no framework, no bundler:
 ## Visual skins
 
 `SKINS` (`game.js`, next to `COLORS`) maps `retro | neon | pastel | pixel` to a `colors` palette (same index layout as `COLORS`) plus per-skin extras (`glow` for neon, `patternShade` for pixel). `drawBlock()` dispatches to `drawBlockRetro/Neon/Pastel/Pixel()` based on `currentSkin`, keeping its `(context, x, y, colorIndex, size, alpha)` signature unchanged so `draw()` and `drawNext()` don't need to know about skins. The `#skin-select` dropdown (sidebar) calls `applySkin()`, which sets `currentSkin`, toggles `body.skin-neon|skin-pastel|skin-pixel` (for `--canvas-bg`/`--grid-line`/`--border` overrides in `style.css`, composing with `body.light-mode`), persists to `localStorage['tetris-skin']`, and re-renders both canvases immediately.
+
+## High scores and start screen
+
+**Behavior change:** the game no longer auto-starts on page load. A start overlay (`#start-overlay`, `index.html`) shows the top-5 record table and a JUGAR button; clicking it calls `init()`.
+
+- `localStorage['tetris-highscores']` — JSON array (max 5) of `{ name, score, lines, level, combo, date }`, sorted descending by score.
+- `localStorage['tetris-stats']` — `{ bestCombo, maxLines }`, updated on every game regardless of whether it made the top 5.
+- Combo tracking (`combo`/`maxCombo` globals) lives in `lockPiece()`: increments when `clearLines()` clears ≥1 line in that lock, resets to 0 otherwise.
+- `endGame()` calls `updateStats()` then `showHighScoreEntry()`, which shows a name input (default `AAA`) only if the score qualifies for the top 5.
+- "Borrar records" button on the start screen clears both keys after a `confirm()`.
